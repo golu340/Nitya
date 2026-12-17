@@ -1,0 +1,30 @@
+name: Build Nitya APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project kholo
+        run: unzip -q Nitya.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: APK build
+        working-directory: Nitya
+        run: gradle assembleDebug --no-daemon
+      - name: Release mein APK daalo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp Nitya/app/build/outputs/apk/debug/app-debug.apk Nitya.apk
+          gh release create "nitya-v${{ github.run_number }}" Nitya.apk --title "Nitya APK" --notes "Nitya.apk download karke install karein"
